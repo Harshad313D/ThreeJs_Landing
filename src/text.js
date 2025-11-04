@@ -222,6 +222,57 @@ createAnimatedText(
   new THREE.Euler(0, Math.PI / 3, 0),
   "https://hd-portfolio-kappa.vercel.app/" // 👈 clickable link
 );
+/**
+ * --------------------------------------------------------------------------
+ * 7.5 Social Media 3D Icons
+ * --------------------------------------------------------------------------
+ */
+const socialIcons = [];
+const iconMaterial = new THREE.MeshMatcapMaterial({ matcap: matcapTexture });
+
+// Helper: create an icon mesh (different geometry)
+function createIcon(shape, position, url) {
+  let geometry;
+  switch (shape) {
+    case "box":
+      geometry = new THREE.BoxGeometry(1, 1, 1);
+      break;
+    case "torus":
+      geometry = new THREE.TorusGeometry(0.5, 0.2, 16, 100);
+      break;
+    case "sphere":
+      geometry = new THREE.SphereGeometry(0.5, 32, 32);
+      break;
+    case "cone":
+      geometry = new THREE.ConeGeometry(0.6, 1, 32);
+      break;
+    default:
+      geometry = new THREE.BoxGeometry(1, 1, 1);
+  }
+
+  const mesh = new THREE.Mesh(geometry, iconMaterial.clone());
+  mesh.position.copy(position);
+  mesh.userData.url = url;
+  mesh.scale.set(1.5, 1.5, 1.5);
+  scene.add(mesh);
+
+  // Add floating animation
+  gsap.to(mesh.position, {
+    y: position.y + 0.3,
+    duration: 2 + Math.random(),
+    yoyo: true,
+    repeat: -1,
+    ease: "sine.inOut",
+  });
+
+  socialIcons.push(mesh);
+}
+
+// 🎯 Create 4 social icons
+createIcon("torus", new THREE.Vector3(-10, 5, -3), "https://www.instagram.com/harshad_313d/");
+createIcon("box", new THREE.Vector3(-10, -5, -3), "https://github.com/Harshad313D");
+createIcon("sphere", new THREE.Vector3(10, 5, -3), "https://www.linkedin.com/in/harshad-dongardive-054643204/");
+createIcon("cone", new THREE.Vector3(10, -5, -2), "https://hd-portfolio-kappa.vercel.app/");
 
 
 
@@ -239,7 +290,7 @@ function onMouseMove(event) {
   mouse.x = (event.clientX / sizes.width) * 2 - 1;
   mouse.y = -(event.clientY / sizes.height) * 2 + 1;
   raycaster.setFromCamera(mouse, camera);
-  const intersects = raycaster.intersectObjects(clickableTexts);
+const intersects = raycaster.intersectObjects([...clickableTexts, ...socialIcons]);
 
   if (intersects.length > 0) {
     document.body.style.cursor = "pointer";
@@ -262,7 +313,7 @@ function onMouseClick(event) {
   mouse.x = (event.clientX / sizes.width) * 2 - 1;
   mouse.y = -(event.clientY / sizes.height) * 2 + 1;
   raycaster.setFromCamera(mouse, camera);
-  const intersects = raycaster.intersectObjects(clickableTexts);
+const intersects = raycaster.intersectObjects([...clickableTexts, ...socialIcons]);
 
   if (intersects.length > 0) {
     const clicked = intersects[0].object;
@@ -327,6 +378,10 @@ function tick() {
     square.rotation.y += 0.0015;
     square.rotation.x += 0.007;
   });
+socialIcons.forEach((icon) => {
+  icon.rotation.x += 0.01;
+  icon.rotation.y += 0.02;
+});
 
   controls.update();
   renderer.render(scene, camera);
